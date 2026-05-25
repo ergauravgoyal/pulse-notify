@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pulse-notify"
+version = "0.1.0"
+description = "Flight price monitoring backend"
+requires-python = ">=3.10"
+dependencies = [
+    "Django==4.2.11",
+    "djangorestframework==3.14.0",
+    "djangorestframework-simplejwt==5.3.0",
+    "celery==5.3.4",
+    "redis==5.0.1",
+    "requests==2.31.0",
+    "psycopg2-binary==2.9.9",
+    "python-decouple==3.8",
+    "setuptools==80.9.0",
+    "wheel",
+]
+
+[project.optional-dependencies]
+dev = [
+    "black==23.12.1",
+    "isort==5.13.2",
+    "flake8==7.0.0",
+]
+
+[tool.black]
+line-length = 100
+
+[tool.isort]
+profile = "black"
+line_length = 100
+
+[tool.setuptools.packages.find]
+include = ["pulse", "pulse.*", "pulse_notify", "pulse_notify.*"]

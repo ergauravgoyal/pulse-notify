@@ -1,0 +1,179 @@
+{
+  "info": {
+    "name": "PulseNotify API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8001" },
+    { "key": "access", "value": "" },
+    { "key": "admin_access", "value": "" },
+    { "key": "alert_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01 Register User",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"securepass\",\n  \"email\": \"alice@example.com\"\n}"
+        },
+        "url": "{{base_url}}/api/auth/register/"
+      }
+    },
+    {
+      "name": "02 Register Duplicate Username",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"securepass\",\n  \"email\": \"alice@example.com\"\n}"
+        },
+        "url": "{{base_url}}/api/auth/register/"
+      }
+    },
+    {
+      "name": "03 Login User",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const body = pm.response.json();",
+              "if (body.access) pm.collectionVariables.set('access', body.access);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"securepass\"\n}"
+        },
+        "url": "{{base_url}}/api/auth/login/"
+      }
+    },
+    {
+      "name": "04 Login Invalid Credentials",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"wrongpass\"\n}"
+        },
+        "url": "{{base_url}}/api/auth/login/"
+      }
+    },
+    {
+      "name": "05 Create Alert",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const body = pm.response.json();",
+              "if (body.id) pm.collectionVariables.set('alert_id', body.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{access}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"origin\": \"DEL\",\n  \"destination\": \"BOM\",\n  \"threshold_price\": 4500.00\n}"
+        },
+        "url": "{{base_url}}/api/alerts/"
+      }
+    },
+    {
+      "name": "06 Create Alert Without Token",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"origin\": \"DEL\",\n  \"destination\": \"BOM\",\n  \"threshold_price\": 4500.00\n}"
+        },
+        "url": "{{base_url}}/api/alerts/"
+      }
+    },
+    {
+      "name": "07 List Own Alerts",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{access}}" }],
+        "url": "{{base_url}}/api/alerts/"
+      }
+    },
+    {
+      "name": "08 Deactivate Own Alert",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{access}}" }],
+        "url": "{{base_url}}/api/alerts/{{alert_id}}/"
+      }
+    },
+    {
+      "name": "09 Deactivate Missing Alert",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{access}}" }],
+        "url": "{{base_url}}/api/alerts/999999/"
+      }
+    },
+    {
+      "name": "10 Mock Price Valid Route",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/flights/price/?route=DEL-BOM"
+      }
+    },
+    {
+      "name": "11 Mock Price Missing Route",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/flights/price/?route=XXX-YYY"
+      }
+    },
+    {
+      "name": "12 Update Redis Price",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"route\": \"DEL-BOM\",\n  \"price\": 4200\n}"
+        },
+        "url": "{{base_url}}/api/flights/price/update/"
+      }
+    },
+    {
+      "name": "13 Admin Summary As Regular User",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{access}}" }],
+        "url": "{{base_url}}/api/admin/summary/"
+      }
+    },
+    {
+      "name": "14 Admin Summary As Admin",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{admin_access}}" }],
+        "url": "{{base_url}}/api/admin/summary/"
+      }
+    }
+  ]
+}
